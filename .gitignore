@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Credenciais do Google / Dialogflow (conta de serviço)
+/storage/app/google/*.json
+*chatbotolhar*.json

@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'dialogflow' => [
+        'project_id' => env('DIALOGFLOW_PROJECT_ID'),
+        'language_code' => env('DIALOGFLOW_LANGUAGE_CODE', 'pt-BR'),
+        'credentials' => env('GOOGLE_APPLICATION_CREDENTIALS', 'storage/app/google/chatbotolhar-utlf-889a7779fb75.json'),
+    ],
+
+    'chatbot' => [
+        'url' => env('CHATBOT_API_URL'),
+        'token' => env('CHATBOT_API_TOKEN'),
+    ],
+
 ];

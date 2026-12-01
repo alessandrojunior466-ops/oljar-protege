@@ -20,6 +20,9 @@ Route::get('/', [SiteController::class, 'index'])->name('home');
 Route::get('/sobre', [SiteController::class, 'sobre'])
     ->name('sobre');
 
+// Chatbot
+Route::view('/chatbot', 'chatbot')->name('chatbot');
+
 // Vídeos
 Route::get('/videos', [SiteController::class, 'videos'])
     ->name('videos.index');
