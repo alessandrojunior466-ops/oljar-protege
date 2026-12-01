@@ -310,6 +310,50 @@
             transform: translateY(-1px);
         }
 
+        /* --- PALAVRAS-CHAVE / CATEGORIAS --- */
+        .chatbot-keywords {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px clamp(18px, 3vw, 28px);
+            overflow-x: auto;
+            background-color: rgba(255, 255, 255, 0.35);
+            border-bottom: 1px solid rgba(30, 27, 75, 0.08);
+            scrollbar-width: thin;
+        }
+
+        .keyword-chip {
+            border: 1.5px solid rgba(74, 75, 124, 0.28);
+            background-color: #ffffff;
+            color: #1e1b4b;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .keyword-chip:hover:not(:disabled) {
+            background-color: rgba(137, 138, 196, 0.2);
+            border-color: #898AC4;
+            transform: translateY(-1px);
+        }
+
+        .keyword-chip.active {
+            background-color: #898AC4;
+            color: #ffffff;
+            border-color: #898AC4;
+        }
+
+        .keyword-chip:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         #chat-box {
             height: 410px;
             overflow-y: auto;
@@ -510,6 +554,21 @@
                     </button>
                 </div>
 
+                <div class="chatbot-keywords" id="chatbot-keywords" role="group" aria-label="Palavras-chave do ChatBot">
+                    <button type="button" class="keyword-chip" data-question="Quais são os perigos da internet para crianças?">
+                        Perigos na Internet
+                    </button>
+                    <button type="button" class="keyword-chip" data-question="Como usar o controle parental?">
+                        Controle Parental
+                    </button>
+                    <button type="button" class="keyword-chip" data-question="Como deixar a internet mais segura para crianças?">
+                        Dicas Seguras
+                    </button>
+                    <button type="button" class="keyword-chip" data-question="Como configurar a privacidade das redes sociais dos meus filhos?">
+                        Privacidade
+                    </button>
+                </div>
+
                 <div id="chat-box">
                     <div class="msg bot">
                         Olá! Como posso ajudar você hoje?
@@ -584,17 +643,28 @@
         const sendBtn = document.getElementById('send-btn');
         const newSessionBtn = document.getElementById('new-session-btn');
         const sessionLabel = document.getElementById('session-label');
+        const keywordChips = document.querySelectorAll('.keyword-chip');
 
         const apiUrl = @json(url('/api/v1/chatbot/message'));
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         let sessionId = localStorage.getItem('chatbot_session_id') || null;
+        let isSending = false;
         updateSessionLabel();
 
         function updateSessionLabel() {
             sessionLabel.textContent = sessionId
                 ? `Sessão: ${sessionId.slice(0, 8)}...`
                 : 'Sessão: nova';
+        }
+
+        function setBusyState(busy) {
+            isSending = busy;
+            input.disabled = busy;
+            sendBtn.disabled = busy;
+            keywordChips.forEach((chip) => {
+                chip.disabled = busy;
+            });
         }
 
         function appendMessage(text, sender, intent = null) {
@@ -613,24 +683,17 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        newSessionBtn.addEventListener('click', () => {
-            sessionId = null;
-            localStorage.removeItem('chatbot_session_id');
-            updateSessionLabel();
-            chatBox.innerHTML = '<div class="msg bot">Nova conversa iniciada. Como posso ajudar?</div>';
-            input.focus();
-        });
+        async function sendMessageText(message, activeChip = null) {
+            const trimmed = (message || '').trim();
+            if (!trimmed || isSending) return;
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+            if (activeChip) {
+                keywordChips.forEach((c) => c.classList.remove('active'));
+                activeChip.classList.add('active');
+            }
 
-            const message = input.value.trim();
-            if (!message) return;
-
-            appendMessage(message, 'user');
-            input.value = '';
-            input.disabled = true;
-            sendBtn.disabled = true;
+            appendMessage(trimmed, 'user');
+            setBusyState(true);
 
             try {
                 const response = await fetch(apiUrl, {
@@ -641,7 +704,7 @@
                         ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
                     },
                     body: JSON.stringify({
-                        message,
+                        message: trimmed,
                         session_id: sessionId,
                     }),
                 });
@@ -663,10 +726,33 @@
             } catch (error) {
                 appendMessage('Erro de conexão ao tentar falar com o chatbot.', 'bot', 'rede');
             } finally {
-                input.disabled = false;
-                sendBtn.disabled = false;
+                setBusyState(false);
                 input.focus();
             }
+        }
+
+        keywordChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const question = chip.getAttribute('data-question');
+                sendMessageText(question, chip);
+            });
+        });
+
+        newSessionBtn.addEventListener('click', () => {
+            sessionId = null;
+            localStorage.removeItem('chatbot_session_id');
+            keywordChips.forEach((c) => c.classList.remove('active'));
+            updateSessionLabel();
+            chatBox.innerHTML = '<div class="msg bot">Nova conversa iniciada. Como posso ajudar?</div>';
+            input.focus();
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = input.value.trim();
+            if (!message || isSending) return;
+            input.value = '';
+            await sendMessageText(message);
         });
     </script>
 </body>
