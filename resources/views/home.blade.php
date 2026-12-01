@@ -36,7 +36,7 @@
                     <a href="{{ route('sobre') }}" class="{{ request()->routeIs('sobre') ? 'active' : '' }}">Sobre</a>
                     <a href="{{ route('videos.index') }}" class="{{ request()->routeIs('videos.*') ? 'active' : '' }}">Vídeos</a>
                     <a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.*') ? 'active' : '' }}">Blog</a>
-<a href="{{ route('chatbot') }}" class="{{ request()->routeIs('chatbot') ? 'active' : '' }}">ChatBot</a>
+                    <a href="{{ route('chatbot') }}" class="{{ request()->routeIs('chatbot') ? 'active' : '' }}">ChatBot</a>
                     <!-- Cadastrar-me (Usuário Comum) -->
                     <a href="{{ route('extras.register') }}" class="{{ request()->routeIs('extras.register') ? 'active' : '' }}">
                         Cadastrar-me
@@ -88,7 +88,7 @@
                 <!-- Banners do Carrossel -->
                 <div class="carousel-track">
                     <div class="carousel-slide active">
-                        <img src="{{ asset('assets/img/banner1.png') }}" alt="Banner 1" class="carousel-img" />
+                        <img src="{{ asset('assets/img/banner1_.png') }}" alt="Banner 1" class="carousel-img" />
                         <div class="carousel-caption">
                             <h3>Segurança e Cuidado Digital</h3>
                             <p>Protegendo nossas crianças e adolescentes no ambiente virtual.</p>
@@ -96,7 +96,7 @@
                     </div>
 
                     <div class="carousel-slide">
-                        <img src="{{ asset('assets/img/banner2.png') }}" alt="Banner 2" class="carousel-img" />
+                        <img src="{{ asset('assets/img/banner3_.png') }}" alt="Banner 2" class="carousel-img" />
                         <div class="carousel-caption">
                             <h3>Acompanhamento Consciente</h3>
                             <p>Monitorar é um ato de amor e preservação da integridade.</p>
@@ -104,7 +104,7 @@
                     </div>
 
                     <div class="carousel-slide">
-                        <img src="{{ asset('assets/img/banner3.png') }}" alt="Banner 3" class="carousel-img" />
+                        <img src="{{ asset('assets/img/banner2_.png') }}" alt="Banner 3" class="carousel-img" />
                         <div class="carousel-caption">
                             <h3>Orientação e Diálogo</h3>
                             <p>Fortaleça os laços familiares através de conversas abertas.</p>
@@ -248,8 +248,6 @@
             });
         });
     </script>
-
-    <script src="{{ asset('js/app.js') }}"></script>
 </body>
 
 </html>

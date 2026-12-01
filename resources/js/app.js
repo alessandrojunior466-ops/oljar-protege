@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+function initCarousel() {
     const slides = document.querySelectorAll(".carousel-slide");
     const dots = document.querySelectorAll(".dot");
     const prevBtn = document.getElementById("prevBtn");
@@ -6,34 +6,40 @@ document.addEventListener("DOMContentLoaded", function () {
     const progressBar = document.getElementById("carouselProgress");
     const carouselContainer = document.getElementById("mainCarousel");
 
-    if (!slides.length) return;
+    if (!slides.length || !carouselContainer) return;
+    if (carouselContainer.dataset.carouselInitialized === "true") return;
+    carouselContainer.dataset.carouselInitialized = "true";
 
     let currentIndex = 0;
     const intervalTime = 5000; // 5 segundos
     let slideTimer = null;
 
-    // Atualiza o slide ativo
     function showSlide(index) {
-        if (index >= slides.length) {
+        const parsed = Number.isInteger(index) ? index : 0;
+
+        if (parsed >= slides.length) {
             currentIndex = 0;
-        } else if (index < 0) {
+        } else if (parsed < 0) {
             currentIndex = slides.length - 1;
         } else {
-            currentIndex = index;
+            currentIndex = parsed;
         }
 
         slides.forEach((slide, i) => {
-            slide.classList.toggle("active", i === currentIndex);
+            const isActive = i === currentIndex;
+            slide.classList.toggle("active", isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
         });
 
         dots.forEach((dot, i) => {
-            dot.classList.toggle("active", i === currentIndex);
+            const isActive = i === currentIndex;
+            dot.classList.toggle("active", isActive);
+            dot.setAttribute("aria-selected", String(isActive));
         });
 
         resetProgressBar();
     }
 
-    // Reinicia a animação da barra de progresso
     function resetProgressBar() {
         if (!progressBar) return;
         progressBar.style.transition = "none";
@@ -56,6 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function startAutoplay() {
         stopAutoplay();
+        if (slides.length <= 1) return;
         resetProgressBar();
         slideTimer = setInterval(nextSlide, intervalTime);
     }
@@ -70,7 +77,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Eventos dos botões de controle
     nextBtn?.addEventListener("click", () => {
         nextSlide();
         startAutoplay();
@@ -81,30 +87,33 @@ document.addEventListener("DOMContentLoaded", function () {
         startAutoplay();
     });
 
-    // Eventos dos indicadores (dots)
-    dots.forEach((dot) => {
+    dots.forEach((dot, idx) => {
         dot.addEventListener("click", (e) => {
-            const slideIdx = parseInt(e.target.getAttribute("data-slide"), 10);
-            showSlide(slideIdx);
+            const currentDot = e.currentTarget;
+            const rawAttr = currentDot.getAttribute("data-slide");
+            const slideIdx = rawAttr !== null ? parseInt(rawAttr, 10) : idx;
+            showSlide(Number.isNaN(slideIdx) ? idx : slideIdx);
             startAutoplay();
         });
     });
 
-    // Pausar autoplay ao passar o mouse por cima
-    carouselContainer?.addEventListener("mouseenter", stopAutoplay);
-    carouselContainer?.addEventListener("mouseleave", startAutoplay);
+    carouselContainer.addEventListener("mouseenter", stopAutoplay);
+    carouselContainer.addEventListener("mouseleave", startAutoplay);
 
-    // Suporte a Gestos Touch (Swipe no Mobile)
     let touchStartX = 0;
     let touchEndX = 0;
 
-    carouselContainer?.addEventListener("touchstart", (e) => {
-        touchStartX = e.changedTouches[0].screenX;
+    carouselContainer.addEventListener("touchstart", (e) => {
+        if (e.changedTouches && e.changedTouches.length) {
+            touchStartX = e.changedTouches[0].screenX;
+        }
     }, { passive: true });
 
-    carouselContainer?.addEventListener("touchend", (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
+    carouselContainer.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches.length) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }
     }, { passive: true });
 
     function handleSwipe() {
@@ -118,7 +127,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Inicialização
     showSlide(0);
     startAutoplay();
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCarousel);
+} else {
+    initCarousel();
+}
