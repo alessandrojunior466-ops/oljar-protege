@@ -89,26 +89,14 @@
                 <div class="carousel-track">
                     <div class="carousel-slide active">
                         <img src="{{ asset('assets/img/banner1_.png') }}" alt="Banner 1" class="carousel-img" />
-                        <div class="carousel-caption">
-                            <h3>Segurança e Cuidado Digital</h3>
-                            <p>Protegendo nossas crianças e adolescentes no ambiente virtual.</p>
-                        </div>
                     </div>
 
                     <div class="carousel-slide">
                         <img src="{{ asset('assets/img/banner3_.png') }}" alt="Banner 2" class="carousel-img" />
-                        <div class="carousel-caption">
-                            <h3>Acompanhamento Consciente</h3>
-                            <p>Monitorar é um ato de amor e preservação da integridade.</p>
-                        </div>
                     </div>
 
                     <div class="carousel-slide">
                         <img src="{{ asset('assets/img/banner2_.png') }}" alt="Banner 3" class="carousel-img" />
-                        <div class="carousel-caption">
-                            <h3>Orientação e Diálogo</h3>
-                            <p>Fortaleça os laços familiares através de conversas abertas.</p>
-                        </div>
                     </div>
                 </div>
 
