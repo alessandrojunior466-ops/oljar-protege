@@ -11,10 +11,16 @@ use Illuminate\Support\Facades\Schema;
 
 class SiteController extends Controller
 {
+    private const TITULO_POST_DISCORD = 'Discord apresenta medidas para reforçar proteção de crianças e adolescentes; Jess e Mehero comentam';
+    private const TITULO_POST_FANTASTICO = 'Fantástico: O impacto das telas em crianças e adolescentes';
+    private const TITULO_POST_PAIS = 'Pais devem acompanhar o acesso dos filhos à internet, alerta especialista';
+
     public function index()
     {
-        $posts = Blog::with('autor')->latest()->get();
-        return view('home', compact('posts'));
+        $posts = Blog::with('autor')->latest()->get();$postDiscord = Blog::where('titulo', self::TITULO_POST_DISCORD)->first();
+        $postFantastico = Blog::where('titulo', self::TITULO_POST_FANTASTICO)->first();$postPais = Blog::where('titulo', self::TITULO_POST_PAIS)->first();
+
+        return view('home', compact('posts', 'postDiscord', 'postFantastico', 'postPais'));
     }
 
     public function sobre()
@@ -36,11 +42,10 @@ class SiteController extends Controller
 
     public function blog()
     {
-        $posts = Blog::with('autor')->latest()->get();
-        $destaque = $posts->first();
-        $restante = $posts->skip(1);
+        $posts = Blog::with('autor')->latest()->get();$destaque = $posts->first();$restante = $posts->skip(1);$postDiscord = Blog::where('titulo', self::TITULO_POST_DISCORD)->first();
+        $postFantastico = Blog::where('titulo', self::TITULO_POST_FANTASTICO)->first();$postPais = Blog::where('titulo', self::TITULO_POST_PAIS)->first();
 
-        return view('blog', compact('destaque', 'restante', 'posts'));
+        return view('blog', compact('destaque', 'restante', 'posts', 'postDiscord', 'postFantastico', 'postPais'));
     }
 
     public function blogShow($id)
@@ -51,16 +56,14 @@ class SiteController extends Controller
 
     public function dashboard()
     {
-        $publicacoes = Blog::with('autor')->latest()->get();
-        $postEdicao = null;
+        $publicacoes = Blog::with('autor')->latest()->get();$postEdicao = null;
 
         return view('admin-dashboard', compact('publicacoes', 'postEdicao'));
     }
 
     public function dashboardVideos()
     {
-        $videos = Video::with('autor')->latest()->get();
-        $videoEdicao = null;
+        $videos = Video::with('autor')->latest()->get();$videoEdicao = null;
 
         return view('admin-dashboard-videos', compact('videos', 'videoEdicao'));
     }
@@ -70,7 +73,7 @@ class SiteController extends Controller
         if (!$url) {
             return null;
         }
-        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $url, $m)) {
+        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $url,$m)) {
             return $m[1];
         }
         return null;
@@ -81,7 +84,7 @@ class SiteController extends Controller
         if (!$url) {
             return null;
         }
-        if (preg_match('/[?&]list=([A-Za-z0-9_-]+)/', $url, $m)) {
+        if (preg_match('/[?&]list=([A-Za-z0-9_-]+)/', $url,$m)) {
             return $m[1];
         }
         return null;
@@ -94,19 +97,17 @@ class SiteController extends Controller
         }
 
         // Extrai todas as URLs http/https mesmo separadas por vírgula, espaço, quebra de linha ou coladas
-        preg_match_all('/https?:\/\/[^\s,]+/i', $texto, $matches);
-        $candidatas = $matches[0] ?? [];
+        preg_match_all('/https?:\/\/[^\s,]+/i', $texto,$matches);
+        $candidatas =$matches[0] ?? [];
 
-        if (empty($candidatas)) {
-            $partes = preg_split('/[\r\n,]+/', $texto);
-            $candidatas = is_array($partes) ? $partes : [];
+        if (empty($candidatas)) {$partes = preg_split('/[\r\n,]+/', $texto);$candidatas = is_array($partes) ?$partes : [];
         }
 
         $urls = [];
-        foreach ($candidatas as $parte) {
+        foreach ($candidatas as$parte) {
             $limpo = trim($parte, " \t\n\r\0\x0B\"'(),;");
             if ($limpo !== '' && filter_var($limpo, FILTER_VALIDATE_URL)) {
-                $urls[] = $limpo;
+                $urls[] =$limpo;
             }
         }
 
@@ -124,28 +125,27 @@ class SiteController extends Controller
             'youtube_url' => 'nullable|string|max:4000',
         ]);
 
-        $urlsImagem = $this->parseUrls($request->input('imagem_url'));
-        $urlsVideo  = $this->parseUrls($request->input('youtube_url'));
+        $urlsImagem =$this->parseUrls($request->input('imagem_url'));$urlsVideo  = $this->parseUrls($request->input('youtube_url'));
 
         $midias = [];
         if ($request->hasFile('imagem')) {
             $arquivos = is_array($request->file('imagem')) ? $request->file('imagem') : [$request->file('imagem')];
-            foreach ($arquivos as $arq) {
-                if ($arq && $arq->isValid()) {
-                    $midias[] = $arq->store('posts', 'public');
+            foreach ($arquivos as$arq) {
+                if ($arq &&$arq->isValid()) {
+                    $midias[] =$arq->store('posts', 'public');
                 }
             }
         }
 
-        foreach ($urlsImagem as $uImg) {
-            $midias[] = $uImg;
+        foreach ($urlsImagem as$uImg) {
+            $midias[] =$uImg;
         }
-        foreach ($urlsVideo as $uVid) {
-            $midias[] = $uVid;
+        foreach ($urlsVideo as$uVid) {
+            $midias[] =$uVid;
         }
         $midias = array_values(array_unique($midias));
 
-        $imagemPrincipal = $midias[0] ?? null;
+        $imagemPrincipal =$midias[0] ?? null;
 
         $dados = [
             'titulo'   => $request->titulo,
@@ -159,7 +159,7 @@ class SiteController extends Controller
         }
 
         if (Schema::hasColumn('blogs', 'midias')) {
-            $dados['midias'] = $midias;
+            $dados['midias'] =$midias;
         }
 
         Blog::create($dados);
@@ -175,7 +175,7 @@ class SiteController extends Controller
         return view('admin-dashboard', compact('publicacoes', 'postEdicao'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request,$id)
     {
         $request->validate([
             'titulo'      => 'required|string|max:255',
@@ -187,32 +187,27 @@ class SiteController extends Controller
         ]);
 
         $post = Blog::findOrFail($id);
-        $urlsImagem = $this->parseUrls($request->input('imagem_url'));
-        $urlsVideo  = $this->parseUrls($request->input('youtube_url'));
+        $urlsImagem =$this->parseUrls($request->input('imagem_url'));$urlsVideo  = $this->parseUrls($request->input('youtube_url'));
 
-        $midiasAtuais = is_array($post->midias) ? $post->midias : ($post->imagem ? [$post->imagem] : []);
-        $novasMidias = [];
+        $midiasAtuais = is_array($post->midias) ? $post->midias : ($post->imagem ? [$post->imagem] : []);$novasMidias = [];
 
         if ($request->hasFile('imagem')) {
             $arquivos = is_array($request->file('imagem')) ? $request->file('imagem') : [$request->file('imagem')];
-            foreach ($arquivos as $arq) {
-                if ($arq && $arq->isValid()) {
-                    $novasMidias[] = $arq->store('posts', 'public');
+            foreach ($arquivos as$arq) {
+                if ($arq &&$arq->isValid()) {
+                    $novasMidias[] =$arq->store('posts', 'public');
                 }
             }
         }
 
-        foreach ($urlsImagem as $uImg) {
-            $novasMidias[] = $uImg;
+        foreach ($urlsImagem as$uImg) {
+            $novasMidias[] =$uImg;
         }
 
-        if (!empty($novasMidias)) {
-            $post->imagem = $novasMidias[0];
-            $midiasAtuais = array_values(array_unique(array_merge($midiasAtuais, $novasMidias)));
+        if (!empty($novasMidias)) {$post->imagem = $novasMidias[0];$midiasAtuais = array_values(array_unique(array_merge($midiasAtuais,$novasMidias)));
         }
 
-        if (!empty($urlsVideo)) {
-            $midiasAtuais = array_values(array_unique(array_merge($midiasAtuais, $urlsVideo)));
+        if (!empty($urlsVideo)) {$midiasAtuais = array_values(array_unique(array_merge($midiasAtuais,$urlsVideo)));
         }
 
         if (Schema::hasColumn('blogs', 'youtube_url')) {
@@ -220,11 +215,11 @@ class SiteController extends Controller
         }
 
         if (Schema::hasColumn('blogs', 'midias')) {
-            $post->midias = $midiasAtuais;
+            $post->midias =$midiasAtuais;
         }
 
-        $post->titulo = $request->titulo;
-        $post->conteudo = $request->conteudo;
+        $post->titulo =$request->titulo;
+        $post->conteudo =$request->conteudo;
         $post->save();
 
         return redirect()->route('dashboard')->with('success', 'Publicação atualizada com sucesso!');
@@ -239,7 +234,7 @@ class SiteController extends Controller
         }
 
         if (is_array($post->midias)) {
-            foreach ($post->midias as $m) {
+            foreach ($post->midias as$m) {
                 if (is_string($m) && !str_starts_with($m, 'http') && Storage::disk('public')->exists($m)) {
                     Storage::disk('public')->delete($m);
                 }
@@ -262,29 +257,27 @@ class SiteController extends Controller
             'thumbnail_url' => 'nullable|string|max:4000',
         ]);
 
-        $urlsVideo  = $this->parseUrls($request->input('youtube_url'));
-        $urlsThumbs = $this->parseUrls($request->input('thumbnail_url'));
+        $urlsVideo  =$this->parseUrls($request->input('youtube_url'));$urlsThumbs = $this->parseUrls($request->input('thumbnail_url'));
 
         $itensVideo = [];
         if ($request->hasFile('video')) {
             $arquivos = is_array($request->file('video')) ? $request->file('video') : [$request->file('video')];
-            foreach ($arquivos as $arq) {
-                if ($arq && $arq->isValid()) {
-                    $itensVideo[] = $arq->store('videos', 'public');
+            foreach ($arquivos as$arq) {
+                if ($arq &&$arq->isValid()) {
+                    $itensVideo[] =$arq->store('videos', 'public');
                 }
             }
         }
 
-        foreach ($urlsVideo as $uVid) {
-            $itensVideo[] = $uVid;
+        foreach ($urlsVideo as$uVid) {
+            $itensVideo[] =$uVid;
         }
 
-        $arquivoPrincipal = $itensVideo[0] ?? null;
+        $arquivoPrincipal =$itensVideo[0] ?? null;
         $thumbFinal = !empty($urlsThumbs) ? implode("\n", $urlsThumbs) : null;
 
         if (!$thumbFinal && !empty($urlsVideo)) {
-            foreach ($urlsVideo as $uVid) {
-                $ytId = $this->extrairYoutubeId($uVid);
+            foreach ($urlsVideo as $uVid) {$ytId = $this->extrairYoutubeId($uVid);
                 if ($ytId) {
                     $thumbFinal = "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg";
                     break;
@@ -304,11 +297,11 @@ class SiteController extends Controller
         }
 
         if (Schema::hasColumn('videos', 'thumbnail_url')) {
-            $dados['thumbnail_url'] = $thumbFinal;
+            $dados['thumbnail_url'] =$thumbFinal;
         }
 
         if (Schema::hasColumn('videos', 'midias')) {
-            $dados['midias'] = $itensVideo;
+            $dados['midias'] =$itensVideo;
         }
 
         Video::create($dados);
@@ -324,7 +317,7 @@ class SiteController extends Controller
         return view('admin-dashboard-videos', compact('videos', 'videoEdicao'));
     }
 
-    public function videoUpdate(Request $request, $id)
+    public function videoUpdate(Request $request,$id)
     {
         $request->validate([
             'titulo'        => 'required|string|max:255',
@@ -336,28 +329,24 @@ class SiteController extends Controller
         ]);
 
         $video = Video::findOrFail($id);
-        $urlsVideo  = $this->parseUrls($request->input('youtube_url'));
-        $urlsThumbs = $this->parseUrls($request->input('thumbnail_url'));
+        $urlsVideo  =$this->parseUrls($request->input('youtube_url'));$urlsThumbs = $this->parseUrls($request->input('thumbnail_url'));
 
-        $midiasAtuais = is_array($video->midias) ? $video->midias : ($video->arquivo ? [$video->arquivo] : []);
-        $novosItens = [];
+        $midiasAtuais = is_array($video->midias) ? $video->midias : ($video->arquivo ? [$video->arquivo] : []);$novosItens = [];
 
         if ($request->hasFile('video')) {
             $arquivos = is_array($request->file('video')) ? $request->file('video') : [$request->file('video')];
-            foreach ($arquivos as $arq) {
-                if ($arq && $arq->isValid()) {
-                    $novosItens[] = $arq->store('videos', 'public');
+            foreach ($arquivos as$arq) {
+                if ($arq &&$arq->isValid()) {
+                    $novosItens[] =$arq->store('videos', 'public');
                 }
             }
         }
 
-        foreach ($urlsVideo as $uVid) {
-            $novosItens[] = $uVid;
+        foreach ($urlsVideo as$uVid) {
+            $novosItens[] =$uVid;
         }
 
-        if (!empty($novosItens)) {
-            $video->arquivo = $novosItens[0];
-            $midiasAtuais = array_values(array_unique(array_merge($midiasAtuais, $novosItens)));
+        if (!empty($novosItens)) {$video->arquivo = $novosItens[0];$midiasAtuais = array_values(array_unique(array_merge($midiasAtuais,$novosItens)));
         }
 
         if (!empty($urlsThumbs)) {
@@ -365,8 +354,7 @@ class SiteController extends Controller
                 $video->thumbnail_url = implode("\n", $urlsThumbs);
             }
         } elseif (!empty($urlsVideo) && Schema::hasColumn('videos', 'thumbnail_url') && empty($video->thumbnail_url)) {
-            foreach ($urlsVideo as $uVid) {
-                $ytId = $this->extrairYoutubeId($uVid);
+            foreach ($urlsVideo as $uVid) {$ytId = $this->extrairYoutubeId($uVid);
                 if ($ytId) {
                     $video->thumbnail_url = "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg";
                     break;
@@ -379,11 +367,11 @@ class SiteController extends Controller
         }
 
         if (Schema::hasColumn('videos', 'midias')) {
-            $video->midias = $midiasAtuais;
+            $video->midias =$midiasAtuais;
         }
 
-        $video->titulo = $request->titulo;
-        $video->descricao = $request->descricao;
+        $video->titulo =$request->titulo;
+        $video->descricao =$request->descricao;
         $video->save();
 
         return redirect()->route('dashboard.videos')->with('success', 'Vídeo(s) / playlist atualizado(s) com sucesso!');
@@ -398,7 +386,7 @@ class SiteController extends Controller
         }
 
         if (is_array($video->midias)) {
-            foreach ($video->midias as $m) {
+            foreach ($video->midias as$m) {
                 if (is_string($m) && !str_starts_with($m, 'http') && Storage::disk('public')->exists($m)) {
                     Storage::disk('public')->delete($m);
                 }

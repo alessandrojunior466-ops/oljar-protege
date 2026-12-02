@@ -8,6 +8,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
 
+    <style>
+        .carousel-slide .carousel-link {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .carousel-slide .carousel-link .carousel-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+
     @vite(['resources/js/app.js'])
 </head>
 
@@ -88,15 +103,33 @@
                 <!-- Banners do Carrossel -->
                 <div class="carousel-track">
                     <div class="carousel-slide active">
-                        <img src="{{ asset('assets/img/banner1_.png') }}" alt="Banner 1" class="carousel-img" />
+                        @if(!empty($postDiscord))
+                            <a href="{{ route('blog.show', $postDiscord->id) }}" class="carousel-link" aria-label="{{ $postDiscord->titulo }}">
+                                <img src="{{ asset('assets/img/banner1_.png') }}" alt="{{ $postDiscord->titulo }}" class="carousel-img" />
+                            </a>
+                        @else
+                            <img src="{{ asset('assets/img/banner1_.png') }}" alt="Banner 1" class="carousel-img" />
+                        @endif
                     </div>
 
                     <div class="carousel-slide">
-                        <img src="{{ asset('assets/img/banner3_.png') }}" alt="Banner 2" class="carousel-img" />
+                        @if(!empty($postFantastico))
+                            <a href="{{ route('blog.show', $postFantastico->id) }}" class="carousel-link" aria-label="{{ $postFantastico->titulo }}">
+                                <img src="{{ asset('assets/img/banner3_.png') }}" alt="{{ $postFantastico->titulo }}" class="carousel-img" />
+                            </a>
+                        @else
+                            <img src="{{ asset('assets/img/banner3_.png') }}" alt="Banner 2" class="carousel-img" />
+                        @endif
                     </div>
 
                     <div class="carousel-slide">
-                        <img src="{{ asset('assets/img/banner2_.png') }}" alt="Banner 3" class="carousel-img" />
+                        @if(!empty($postPais))
+                            <a href="{{ route('blog.show', $postPais->id) }}" class="carousel-link" aria-label="{{ $postPais->titulo }}">
+                                <img src="{{ asset('assets/img/banner2_.png') }}" alt="{{ $postPais->titulo }}" class="carousel-img" />
+                            </a>
+                        @else
+                            <img src="{{ asset('assets/img/banner2_.png') }}" alt="Banner 3" class="carousel-img" />
+                        @endif
                     </div>
                 </div>
 
