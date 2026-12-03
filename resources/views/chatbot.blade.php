@@ -391,7 +391,8 @@
         }
 
         .msg-intent {
-            display: inline-block;
+            display: block;
+            width: fit-content;
             margin-top: 8px;
             background-color: #898AC4;
             color: #ffffff;
@@ -754,6 +755,23 @@
             input.value = '';
             await sendMessageText(message);
         });
+
+        // Envia automaticamente a pergunta vinda na URL (?pergunta=...) como ao clicar na palavra-chave
+        (function initQuestionFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const perguntaUrl = (params.get('pergunta') || '').trim();
+            if (!perguntaUrl) return;
+
+            let matchedChip = null;
+            keywordChips.forEach((chip) => {
+                const chipQuestion = (chip.getAttribute('data-question') || '').trim();
+                if (chipQuestion.toLowerCase() === perguntaUrl.toLowerCase()) {
+                    matchedChip = chip;
+                }
+            });
+
+            sendMessageText(perguntaUrl, matchedChip);
+        })();
     </script>
 </body>
 </html>

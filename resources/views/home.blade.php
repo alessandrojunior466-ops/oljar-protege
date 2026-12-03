@@ -8,21 +8,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
 
-    <style>
-        .carousel-slide .carousel-link {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .carousel-slide .carousel-link .carousel-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    </style>
-
     @vite(['resources/js/app.js'])
 </head>
 
@@ -86,14 +71,32 @@
         <!-- Fundo escuro ao abrir o menu ou a busca -->
         <div class="nav-backdrop" id="navBackdrop"></div>
 
+        <!-- PALAVRAS-CHAVE CENTRALIZADAS (MESMO VISUAL DO CHATBOT.BLADE.PHP) -->
+        <div class="home-chatbot-keywords" id="homeChatbotKeywords" role="group" aria-label="Palavras-chave do ChatBot">
+            <a href="http://127.0.0.1:8000/chatbot?pergunta={{ urlencode('Quais são os perigos da internet para crianças?') }}" class="home-keyword-chip">
+                Perigos na Internet
+            </a>
+            <a href="http://127.0.0.1:8000/chatbot?pergunta={{ urlencode('Como usar o controle parental?') }}" class="home-keyword-chip">
+                Controle Parental
+            </a>
+            <a href="http://127.0.0.1:8000/chatbot?pergunta={{ urlencode('Como deixar a internet mais segura para crianças?') }}" class="home-keyword-chip">
+                Dicas Seguras
+            </a>
+            <a href="http://127.0.0.1:8000/chatbot?pergunta={{ urlencode('Como configurar a privacidade das redes sociais dos meus filhos?') }}" class="home-keyword-chip">
+                Privacidade
+            </a>
+        </div>
+
         <section>
-            <div class="cabecalho2">
-                <div class="titulo-destaque">
-                    <img src="{{ asset('assets/img/image 5.png') }}" class="icone-destaque" alt="Ícone" />
-                    <img src="{{ asset('assets/img/MONITORAR = CUIDAR..png') }}" class="texto-destaque" alt="Monitorar é Cuidar" />
+            <a href="http://127.0.0.1:8000/chatbot" class="monitorar-link" aria-label="Redirecionar para o ChatBot - Monitorar é Cuidar">
+                <div class="cabecalho2">
+                    <div class="titulo-destaque">
+                        <img src="{{ asset('assets/img/image 5.png') }}" class="icone-destaque" alt="Ícone" />
+                        <img src="{{ asset('assets/img/MONITORAR = CUIDAR..png') }}" class="texto-destaque" alt="Monitorar é Cuidar" />
+                    </div>
+                    <img src="{{ asset('assets/img/Rectangle 7.png') }}" id="retangulo" alt="Destaque" />
                 </div>
-                <img src="{{ asset('assets/img/Rectangle 7.png') }}" id="retangulo" alt="Destaque" />
-            </div>
+            </a>
         </section>
 
         <!-- SEÇÃO DO CARROSSEL MODERNO -->
@@ -181,94 +184,6 @@
             </div>
         </section>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const menuToggle = document.getElementById('menuToggle');
-            const mainNav = document.getElementById('mainNav');
-            const menuIcon = document.getElementById('menuIcon');
-
-            const searchToggle = document.getElementById('searchToggle');
-            const searchBar = document.getElementById('searchBar');
-            const searchInput = document.getElementById('searchInput');
-            const searchIcon = document.getElementById('searchIcon');
-
-            const navBackdrop = document.getElementById('navBackdrop');
-
-            function setMenuState(isOpen) {
-                if (!mainNav || !menuToggle) return;
-                mainNav.classList.toggle('open', isOpen);
-                menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                menuToggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
-                if (menuIcon) {
-                    menuIcon.className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
-                }
-            }
-
-            function setSearchState(isOpen) {
-                if (!searchBar || !searchToggle) return;
-                searchBar.classList.toggle('open', isOpen);
-                searchToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                searchToggle.setAttribute('aria-label', isOpen ? 'Fechar pesquisa' : 'Abrir pesquisa');
-                if (searchIcon) {
-                    searchIcon.className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-magnifying-glass';
-                }
-                if (isOpen && searchInput) {
-                    setTimeout(() => searchInput.focus(), 120);
-                }
-            }
-
-            function closeAll() {
-                setMenuState(false);
-                setSearchState(false);
-                if (navBackdrop) navBackdrop.classList.remove('active');
-                document.body.classList.remove('menu-open');
-            }
-
-            function syncBackdrop() {
-                const anyOpen = (mainNav && mainNav.classList.contains('open')) ||
-                                (searchBar && searchBar.classList.contains('open'));
-                if (navBackdrop) navBackdrop.classList.toggle('active', anyOpen);
-                document.body.classList.toggle('menu-open', anyOpen);
-            }
-
-            if (menuToggle) {
-                menuToggle.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    const nextState = !(mainNav && mainNav.classList.contains('open'));
-                    if (nextState) setSearchState(false);
-                    setMenuState(nextState);
-                    syncBackdrop();
-                });
-            }
-
-            if (searchToggle) {
-                searchToggle.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    const nextState = !(searchBar && searchBar.classList.contains('open'));
-                    if (nextState) setMenuState(false);
-                    setSearchState(nextState);
-                    syncBackdrop();
-                });
-            }
-
-            if (navBackdrop) {
-                navBackdrop.addEventListener('click', closeAll);
-            }
-
-            if (mainNav) {
-                mainNav.querySelectorAll('a').forEach(function (link) {
-                    link.addEventListener('click', closeAll);
-                });
-            }
-
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
-                    closeAll();
-                }
-            });
-        });
-    </script>
 </body>
 
 </html>
