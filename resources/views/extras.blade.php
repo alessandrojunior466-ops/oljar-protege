@@ -1,13 +1,7 @@
 <x-app-layout>
-    @section('styles')
+    @push('styles')
         <link rel="stylesheet" href="{{ asset('assets/css/extras.css') }}">
-    @endsection
-
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight" style="display: none;">
-            {{ __('Painel Exclusivo') }}
-        </h2>
-    </x-slot>
+    @endpush
 
     <div class="extras-wrapper">
         <div class="extras-card-modern">
