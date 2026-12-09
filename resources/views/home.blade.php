@@ -32,7 +32,7 @@
 
                 <!-- Navegação (Menu Sanduíche) -->
                 <nav id="mainNav" class="main-nav">
-                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Início</a>
                     <a href="{{ route('sobre') }}" class="{{ request()->routeIs('sobre') ? 'active' : '' }}">Sobre</a>
                     <a href="{{ route('videos.index') }}" class="{{ request()->routeIs('videos.*') ? 'active' : '' }}">Vídeos</a>
                     <a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.*') ? 'active' : '' }}">Blog</a>
@@ -159,28 +159,34 @@
         </section>
 
         <div class="abaixo">
-            <p>
-                Muitas meninas estão expostas a riscos na internet. É de extrema
-                importância que os responsáveis estejam atentos ao comportamento online,
-                orientando e oferecendo diálogo aberto para garantir a segurança digital
-                delas.
-            </p>
+            <a href="{{ route('videos.index') }}" class="link-videos" aria-label="Ir para Vídeos">
+                <p>
+                    Muitas meninas estão expostas a riscos na internet. É de extrema
+                    importância que os responsáveis estejam atentos ao comportamento online,
+                    orientando e oferecendo diálogo aberto para garantir a segurança digital
+                    delas.
+                </p>
+            </a>
         </div>
 
         <section>
             <div class="quadrado">
-                <img src="{{ asset('assets/img/SUA_IMAGEM_AQUI.jpg') }}" class="imagem-quadrado" alt="Descrição da imagem" />
+                <a href="{{ route('blog.index') }}" class="link-blog" aria-label="Ir para o Blog">
+                    <img src="{{ asset('assets/img/SUA_IMAGEM_AQUI.jpg') }}" class="imagem-quadrado" alt="Descrição da imagem" />
+                </a>
             </div>
         </section>
 
         <section>
             <div class="final">
-                <img src="{{ asset('assets/img/meninas-assistindo-laptop-adolescentes-modernos-em-casa-surpresa-e-emocoes 1.png') }}"
-                    class="meninas" alt="meninas assistindo laptop" />
-                <div class="caixa">
+                <a href="{{ route('blog.index') }}" class="link-blog" aria-label="Ir para o Blog">
+                    <img src="{{ asset('assets/img/meninas-assistindo-laptop-adolescentes-modernos-em-casa-surpresa-e-emocoes 1.png') }}"
+                        class="meninas" alt="meninas assistindo laptop" />
+                </a>
+                <a href="{{ route('videos.index') }}" class="caixa link-videos" aria-label="Ir para Vídeos">
                     <p class="textinFinal">CUIDAR E AMAR, PODE</p>
                     <p class="textinFinal">SALVAR E POUPAR.</p>
-                </div>
+                </a>
             </div>
         </section>
     </div>
