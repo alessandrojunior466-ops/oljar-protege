@@ -513,10 +513,12 @@
                 Extras
             </a>
 
-            <!-- Página Equipe por último -->
-            <a href="{{ route('admin.login') }}" class="{{ request()->routeIs('admin.register') || request()->routeIs('admin.login') ? 'active' : '' }}">
-                Equipe
-            </a>
+            <!-- Página Equipe apenas quando logado como administrador -->
+            @if(auth()->check() && (auth()->user()->is_admin ?? auth()->user()->role === 'admin'))
+                <a href="{{ route('admin.login') }}" class="{{ request()->routeIs('admin.register') || request()->routeIs('admin.login') ? 'active' : '' }}">
+                    Equipe
+                </a>
+            @endif
         </nav>
 
         <form action="{{ route('busca') }}" method="GET" class="search-bar" id="search-bar">

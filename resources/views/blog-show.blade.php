@@ -45,9 +45,11 @@
                         Extras
                     </a>
 
-                    <a href="{{ route('admin.login') }}" class="{{ request()->routeIs('admin.register') || request()->routeIs('admin.login') ? 'active' : '' }}">
-                        Equipe
-                    </a>
+                    @if(auth()->check() && (auth()->user()->is_admin ?? auth()->user()->role === 'admin'))
+                        <a href="{{ route('admin.login') }}" class="{{ request()->routeIs('admin.register') || request()->routeIs('admin.login') ? 'active' : '' }}">
+                            Equipe
+                        </a>
+                    @endif
                 </nav>
 
                 <form action="{{ url()->current() }}" method="GET" class="search-bar" id="searchBar" role="search">
